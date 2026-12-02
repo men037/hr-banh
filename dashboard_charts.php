@@ -1,4 +1,7 @@
 <?php
+// ป้องกัน MySQL 8 Strict Mode (NO_ZERO_DATE) กรณีตารางมีข้อมูล '0000-00-00' ค้างอยู่
+@mysqli_query($conn, "SET SESSION sql_mode = (SELECT REPLACE(REPLACE(REPLACE(@@SESSION.sql_mode, 'NO_ZERO_DATE', ''), 'NO_ZERO_IN_DATE', ''), 'STRICT_TRANS_TABLES', ''))");
+
 // 0. ตัวกรองบนหน้า Dashboard (กลุ่มงาน / ประเภทบุคลากร)
 $f_group_id = isset($_GET['group_id']) ? (int)$_GET['group_id'] : 0;
 $f_type_id  = isset($_GET['type_id']) ? (int)$_GET['type_id'] : 0;
@@ -96,8 +99,8 @@ $sql_retire = "SELECT s.cid, s.staff_id, f.name as prefix, s.fname, s.lname, s.b
                LEFT JOIN ref_group g ON s.group_id = g.id
                WHERE s.work_status = 'Y' $filter_sql
                  AND s.birthday IS NOT NULL
-                 AND s.birthday >= '1900-01-01'
-                 AND s.birthday BETWEEN '$retire_start' AND '$retire_end'
+                 AND CAST(s.birthday AS CHAR) >= '1900-01-01'
+                 AND CAST(s.birthday AS CHAR) BETWEEN '$retire_start' AND '$retire_end'
                ORDER BY s.birthday ASC";
 $res_retire = mysqli_query($conn, $sql_retire);
 $retire_list = [];
@@ -110,7 +113,7 @@ if ($res_retire) {
 // สรุปกำลังคนไม่ตาม จ และความครบถ้วนของข้อมูล (Data Quality)
 $sql_dq = "SELECT
     SUM(CASE WHEN s.status_s = 'N' THEN 1 ELSE 0 END) as non_j_count,
-    SUM(CASE WHEN s.birthday IS NULL OR s.birthday < '1900-01-01' THEN 1 ELSE 0 END) as missing_bd,
+    SUM(CASE WHEN s.birthday IS NULL OR CAST(s.birthday AS CHAR) < '1900-01-01' THEN 1 ELSE 0 END) as missing_bd,
     SUM(CASE WHEN s.ed_id IS NULL OR CAST(s.ed_id AS CHAR) IN ('', '0') THEN 1 ELSE 0 END) as missing_ed,
     SUM(CASE WHEN s.provider_pos_id IN ($pso_ids_str) AND (s.license_no IS NULL OR TRIM(s.license_no) = '') THEN 1 ELSE 0 END) as missing_license
     FROM staff_main s WHERE s.work_status = 'Y' $filter_sql";
@@ -132,7 +135,7 @@ $sql_age = "SELECT
         ELSE '60+ ปี'
     END as bracket, COUNT(s.cid) as total
     FROM staff_main s
-    WHERE s.work_status = 'Y' $filter_sql AND s.birthday IS NOT NULL AND s.birthday >= '1900-01-01'
+    WHERE s.work_status = 'Y' $filter_sql AND s.birthday IS NOT NULL AND CAST(s.birthday AS CHAR) >= '1900-01-01'
     GROUP BY bracket";
 $res_age = mysqli_query($conn, $sql_age);
 if ($res_age) {
@@ -154,7 +157,7 @@ $sql_svc = "SELECT
         ELSE '> 20 ปี'
     END as bracket, COUNT(s.cid) as total
     FROM staff_main s
-    WHERE s.work_status = 'Y' $filter_sql AND s.start_date IS NOT NULL AND s.start_date >= '1900-01-01'
+    WHERE s.work_status = 'Y' $filter_sql AND s.start_date IS NOT NULL AND CAST(s.start_date AS CHAR) >= '1900-01-01'
     GROUP BY bracket";
 $res_svc = mysqli_query($conn, $sql_svc);
 if ($res_svc) {
