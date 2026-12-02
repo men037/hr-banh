@@ -27,14 +27,60 @@ if (isset($_SESSION['last_activity'])) {
 $_SESSION['last_activity'] = time();
 
 
-// --- 2. ฟังก์ชันตรวจสอบสิทธิ์ (Permissions) ---
+// --- 2. ฟังก์ชันแจ้งเตือน SweetAlert2, XSS/CSRF Helpers และตรวจสอบสิทธิ์ ---
+
+if (!function_exists('e')) {
+    function e($val) {
+        return htmlspecialchars((string)($val ?? ''), ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('csrf_token')) {
+    function csrf_token() {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+}
+
+if (!function_exists('csrf_field')) {
+    function csrf_field() {
+        return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
+    }
+}
+
+if (!function_exists('verify_csrf')) {
+    function verify_csrf($redirectUrl = 'index.php') {
+        $token = $_POST['csrf_token'] ?? $_GET['csrf_token'] ?? '';
+        if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)$token)) {
+            renderSwalRedirect('error', 'คำขอไม่ถูกต้อง (CSRF)', 'เซสชันฟอร์มหมดอายุหรือไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง', $redirectUrl);
+        }
+    }
+}
+
+if (!function_exists('renderSwalRedirect')) {
+    function renderSwalRedirect($icon, $title, $text, $redirectUrl = 'index.php') {
+        $iconJs = json_encode($icon);
+        $titleJs = json_encode($title);
+        $textJs = json_encode($text);
+        $urlJs = json_encode($redirectUrl);
+        echo "<!DOCTYPE html><html lang='th'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'>
+        <link href='https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap' rel='stylesheet'>
+        <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
+        <style>body{font-family:\"Sarabun\",sans-serif;background:#f7f5f7;margin:0;}</style></head><body>
+        <script>
+            Swal.fire({icon:$iconJs,title:$titleJs,text:$textJs,confirmButtonColor:'#e84a76',confirmButtonText:'ตกลง'}).then(()=>{window.location.href=$urlJs;});
+        </script></body></html>";
+        exit();
+    }
+}
 
 if (!function_exists('checkAdmin')) {
     function checkAdmin() {
         // เช็คชื่อบทบาทให้ตรงกับ Database (admin / super_admin)
         if (!isset($_SESSION['role']) || ($_SESSION['role'] !== 'admin' && $_SESSION['role'] !== 'super_admin')) {
-            echo "<script>alert('คุณไม่มีสิทธิ์เข้าถึงส่วนนี้'); window.location.href='index.php';</script>";
-            exit();
+            renderSwalRedirect('warning', 'ไม่มีสิทธิ์เข้าถึง', 'คุณไม่มีสิทธิ์เข้าถึงส่วนนี้', 'index.php');
         }
     }
 }
@@ -43,8 +89,7 @@ if (!function_exists('checkSuperAdmin')) {
     function checkSuperAdmin() {
         // เช็คชื่อบทบาทให้ตรงกับ Database (super_admin)
         if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'super_admin') {
-            echo "<script>alert('เฉพาะ Super Admin เท่านั้น'); window.location.href='index.php';</script>";
-            exit();
+            renderSwalRedirect('error', 'เฉพาะ Super Admin เท่านั้น', 'สิทธิ์การใช้งานของคุณไม่เพียงพอสำหรับหน้านี้', 'index.php');
         }
     }
 }

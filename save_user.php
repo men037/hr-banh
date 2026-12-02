@@ -5,6 +5,7 @@ checkAdmin(); // ป้องกันคนแอบเข้าหน้าบ
 include('config.php');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    verify_csrf('user_manage.php');
     // รับค่าจากฟอร์มและทำความสะอาดข้อมูลเบื้องต้น
     $full_name = mysqli_real_escape_string($conn, $_POST['full_name']);
     $username  = mysqli_real_escape_string($conn, $_POST['username']);

@@ -13,80 +13,46 @@ $show_all = (isset($_GET['show_all']) && $_GET['show_all'] == '1');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>รายชื่อเจ้าหน้าที่ - รพ.บ้านนา</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="assets/css/hr-theme.css">
     <style>
-        body { font-family: 'Sarabun', sans-serif; background-color: #fff5f7; margin: 0; }
-        .navbar { background: linear-gradient(90deg, #ff85a2 0%, #ffb3c1 100%); z-index: 1050; position: relative; }
-        .card { border: none; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .table-pink thead { background-color: #ffdae3; }
-        .badge { font-weight: normal; padding: 6px 12px; border-radius: 8px; }
-        .custom-toolbar { display: flex; align-items: flex-end; gap: 10px; flex-wrap: nowrap; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
-        .filter-item { flex: 1; min-width: 140px; }
+        .custom-toolbar { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--hr-border); }
+        .filter-item { flex: 1; min-width: 150px; }
         .show-item { width: auto; min-width: 100px; }
         .search-item { width: auto; min-width: 200px; }
-        .form-select-sm, .form-control-sm { border-radius: 8px !important; border: 1px solid #ffdae3 !important; }
         .dataTables_wrapper .row:first-child { display: none; }
-
-        /* --- แก้ไขปัญหา Sidebar ทับเนื้อหา --- */
-        .wrapper { 
-            display: flex; 
-            width: 100%; 
-        }
-
-        /* ส่วนเนื้อหาหลัก: บังคับเว้นที่ด้านซ้าย */
-        #content {
-            flex: 1;
-            width: 100%;
-            padding: 20px;
-            min-height: 100vh;
-            background-color: #fff5f7;
-            /* ผลักเนื้อหาออกไป 250px หาก Sidebar กว้างกว่านี้ให้ปรับเพิ่มตัวเลขครับ */
-            margin-left: 250px; 
-            transition: all 0.3s;
-        }
-
-        /* ปรับปรุงตารางให้ Scroll ภายใน */
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        /* Responsive: ถ้าหน้าจอเล็กมาก (มือถือ) ให้เอา margin ออก */
-        @media (max-width: 768px) {
-            #content {
-                margin-left: 0;
-            }
-        }
+        .table-responsive { width: 100%; overflow-x: auto; }
     </style>
 </head>
 <body>
-
-
 
 <div class="wrapper">
     <?php include('sidebar.php'); ?>
 
     <div id="content">
-        <div class="container-fluid"> 
-               <nav class="navbar navbar-dark mb-4 shadow-sm" style="border-radius: 15px;">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="index.php"><i class="fa-solid fa-file-invoice"></i> รายชื่อเจ้าหน้าที่ (ตาม จ)</a>
-        </div>
-    </nav>
-            <div class="d-flex justify-content-end gap-2 w-100 mb-3">
-    <a href="export_excel3.php" id="btnExport" class="btn btn-outline-success btn-sm shadow-sm px-3">
-        <i class="fa-solid fa-file-excel"></i> ส่งออก Excel
-    </a>
-    <a href="staff_list2.php<?php echo $show_all ? '' : '?show_all=1'; ?>" class="btn <?php echo $show_all ? 'btn-danger' : 'btn-outline-primary'; ?> btn-sm shadow-sm px-3">
-        <i class="fa-solid <?php echo $show_all ? 'fa-filter' : 'fa-users-viewfinder'; ?>"></i> 
-        <?php echo $show_all ? 'แสดงเฉพาะที่ใช้งาน' : 'แสดงรายชื่อทั้งหมด'; ?>
-    </a>
-</div>
+        <div class="container-fluid px-0">
+            <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="page-header-title">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <div>
+                        <div>รายชื่อเจ้าหน้าที่ (ตาม จ)</div>
+                        <div class="text-muted fw-normal" style="font-size: 0.8rem;">รายงานข้อมูลบุคลากรแยกตามกลุ่มงานและหน่วยงาน (จ)</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="export_excel3.php" id="btnExport" class="btn btn-outline-success btn-sm px-3">
+                        <i class="fa-solid fa-file-excel me-1"></i> ส่งออก Excel
+                    </a>
+                    <a href="staff_list2.php<?php echo $show_all ? '' : '?show_all=1'; ?>" class="btn <?php echo $show_all ? 'btn-danger' : 'btn-soft-pink'; ?> btn-sm px-3">
+                        <i class="fa-solid <?php echo $show_all ? 'fa-filter' : 'fa-users-viewfinder'; ?> me-1"></i>
+                        <?php echo $show_all ? 'แสดงเฉพาะที่ใช้งาน' : 'แสดงรายชื่อทั้งหมด'; ?>
+                    </a>
+                </div>
+            </div>
 
-            <div class="card p-4 shadow-sm">
+            <div class="card p-4">
                 <div class="custom-toolbar">
                     <div class="show-item">
                         <label class="small text-muted mb-1">แสดง</label>

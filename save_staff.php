@@ -7,6 +7,7 @@ include('config.php');
 date_default_timezone_set('Asia/Bangkok');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    verify_csrf('add_staff.php');
     
     // 2. รับค่าและป้องกัน SQL Injection
     $cid = mysqli_real_escape_string($conn, $_POST['cid']);

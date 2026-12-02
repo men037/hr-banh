@@ -7,22 +7,22 @@ include('config.php');
 
 // 1. รับค่า ID ที่ต้องการลบ
 if (isset($_GET['id'])) {
-    $id_to_delete = mysqli_real_escape_string($conn, $_GET['id']);
-    $current_user_id = $_SESSION['user_id'];
+    verify_csrf('user_manage.php');
+    $id_to_delete = (int)$_GET['id'];
+    $current_user_id = (int)$_SESSION['user_id'];
 
     // 2. ป้องกันการลบตัวเอง (Self-Deletion Prevention)
-    if ($id_to_delete == $current_user_id) {
-        echo "<script>
-                alert('ผิดพลาด: คุณไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้');
-                window.location.href = 'user_manage.php';
-              </script>";
-        exit();
+    if ($id_to_delete === $current_user_id) {
+        renderSwalRedirect('error', 'ไม่อนุญาตให้ดำเนินการ', 'ผิดพลาด: คุณไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้', 'user_manage.php');
     }
 
     // --- ส่วนเสริม: ดึงชื่อผู้ใช้ที่จะลบมาเก็บไว้ทำ Log ก่อนจะถูกลบจริง ---
-    $sql_user = "SELECT username FROM sys_users WHERE id = '$id_to_delete'";
-    $res_user = mysqli_query($conn, $sql_user);
+    $stmt_u = mysqli_prepare($conn, "SELECT username FROM sys_users WHERE id = ?");
+    mysqli_stmt_bind_param($stmt_u, "i", $id_to_delete);
+    mysqli_stmt_execute($stmt_u);
+    $res_user = mysqli_stmt_get_result($stmt_u);
     $user_data = mysqli_fetch_assoc($res_user);
+    mysqli_stmt_close($stmt_u);
     $target_name = $user_data['username'] ?? "ID: $id_to_delete";
 
     // 3. เริ่มการลบข้อมูลโดยใช้ Prepared Statement

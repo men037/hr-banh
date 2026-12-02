@@ -1,4 +1,13 @@
-<Files ".env">
-    Order allow,deny
-    Deny from all
-</Files>
+# Block sensitive files and backup archives
+<FilesMatch "^(\.env|\.env\.example|\.gitignore|\.htaccess|.*\.(rar|zip|sql|bak|log))$">
+    Require all denied
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes
+
+# Block backup folders if any exist
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(150169|160169|190169)(/|$) - [F,L]
+</IfModule>

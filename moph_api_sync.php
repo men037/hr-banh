@@ -52,61 +52,34 @@ $result = mysqli_query($conn, $sql);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MOPH API Sync - STAFF SYSTEM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="assets/css/hr-theme.css">
     <style>
-        body { display: flex; margin: 0; font-family: 'Sarabun', sans-serif; background-color: #fff5f7; }
-        .main-content { 
-            margin-left: 260px; 
-            width: calc(100% - 260px); 
-            padding: 25px; 
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        @media (max-width: 992px) {
-            .main-content { margin-left: 80px; width: calc(100% - 80px); }
-        }
-
-        .navbar { background: linear-gradient(90deg, #ff85a2 0%, #ffb3c1 100%); border-radius: 15px; }
-        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(255, 133, 162, 0.1); }
-        .table-pink thead { background-color: #ffdae3; color: #ff85a2; }
         .status-log {
-        height: 300px;
-        overflow-y: auto;
-        background: #1e1e1e !important; /* พื้นหลังดำเข้ม */
-        color: #dcdcdc;
-        padding: 15px;
-        border-radius: 12px;
-        font-family: 'Consolas', 'Monaco', monospace;
-        font-size: 13px;
-        line-height: 1.5;
-        border: 2px solid #333;
-    }
-    .log-line {
-        border-bottom: 1px solid #2d2d2d;
-        padding-bottom: 2px;
-    }
-    /* สีของข้อความใน Log */
-    .text-success { color: #4caf50 !important; } /* เขียว */
-    .text-danger { color: #f44336 !important; }  /* แดง */
-    .text-warning { color: #ffeb3b !important; } /* เหลือง */
-    .text-info { color: #00bcd4 !important; }    /* ฟ้า */
-    .text-muted { color: #888 !important; }      /* เทา */
-        
-        .btn-config {
-            background-color: rgba(255,255,255,0.2);
-            border: 1px solid rgba(255,255,255,0.4);
-            color: white;
-            transition: 0.3s;
+            height: 300px;
+            overflow-y: auto;
+            background: #0f172a !important;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 12px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            border: 1px solid #334155;
         }
-        .btn-config:hover { background-color: white; color: #ff85a2; }
-
+        .log-line {
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 4px;
+        }
+        .text-success { color: #4ade80 !important; }
+        .text-danger { color: #f87171 !important; }
+        .text-warning { color: #facc15 !important; }
+        .text-info { color: #38bdf8 !important; }
+        .text-muted { color: #94a3b8 !important; }
         .search-box { position: relative; max-width: 300px; }
-        .search-box input { padding-left: 35px; border-radius: 10px; border: 1px solid #ffdae3; }
-        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #ff85a2; }
-        
+        .search-box input { padding-left: 36px; border-radius: 10px; border: 1px solid var(--hr-primary-border); }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--hr-primary); }
         .status-indicator { font-size: 1.1rem; }
     </style>
 </head>
@@ -115,27 +88,29 @@ $result = mysqli_query($conn, $sql);
 <?php include('sidebar.php'); ?>
 
 <div class="main-content">
-    <nav class="navbar navbar-dark mb-4 shadow-sm">
-        <div class="container-fluid d-flex justify-content-between">
-            <span class="navbar-brand fw-bold">
-                <i class="fa-solid fa-cloud-arrow-up me-2"></i> MOPH API Sync (IDPADMIN)
-            </span>
-            <div class="d-flex gap-2">
-                <?php if($status_mode == 'Y'): ?>
-                    <a href="?mode=N" class="btn btn-sm btn-light text-danger fw-bold">
-                        <i class="fa-solid fa-user-slash me-1"></i> แสดงเฉพาะที่ใช้งาน
-                    </a>
-                <?php else: ?>
-                    <a href="?mode=Y" class="btn btn-sm btn-light text-success fw-bold">
-                        <i class="fa-solid fa-user-check me-1"></i> แสดงรายชื่อทั้งหมด
-                    </a>
-                <?php endif; ?>
-                <button class="btn btn-sm btn-config" type="button" data-bs-toggle="collapse" data-bs-target="#apiConfigSection">
-                    <i class="fa-solid fa-gears me-1"></i> ตั้งค่า API
-                </button>
+    <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="page-header-title">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <div>
+                <div>MOPH API Sync (IDPADMIN)</div>
+                <div class="text-muted fw-normal" style="font-size: 0.8rem;">เชื่อมต่อและซิงค์ข้อมูลบุคลากรกับระบบกระทรวงสาธารณสุข</div>
             </div>
         </div>
-    </nav>
+        <div class="d-flex flex-wrap gap-2">
+            <?php if($status_mode == 'Y'): ?>
+                <a href="?mode=N" class="btn btn-sm btn-soft-pink fw-semibold">
+                    <i class="fa-solid fa-user-slash me-1"></i> แสดงเฉพาะที่ใช้งาน
+                </a>
+            <?php else: ?>
+                <a href="?mode=Y" class="btn btn-sm btn-outline-success fw-semibold">
+                    <i class="fa-solid fa-user-check me-1"></i> แสดงรายชื่อทั้งหมด
+                </a>
+            <?php endif; ?>
+            <button class="btn btn-sm btn-hr" type="button" data-bs-toggle="collapse" data-bs-target="#apiConfigSection">
+                <i class="fa-solid fa-gears me-1"></i> ตั้งค่า API
+            </button>
+        </div>
+    </div>
 
     <div class="container-fluid px-0">
         <div class="collapse mb-4" id="apiConfigSection">

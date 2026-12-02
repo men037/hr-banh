@@ -7,14 +7,16 @@ include('config.php');
 $return_to = isset($_GET['return_to']) ? $_GET['return_to'] : 'staff_list.php';
 
 if (isset($_GET['id'])) {
-    $cid_to_edit = mysqli_real_escape_string($conn, $_GET['id']);
-    $sql = "SELECT * FROM staff_main WHERE cid = '$cid_to_edit'";
-    $result = mysqli_query($conn, $sql);
+    $cid_to_edit = $_GET['id'];
+    $stmt = mysqli_prepare($conn, "SELECT * FROM staff_main WHERE cid = ?");
+    mysqli_stmt_bind_param($stmt, "s", $cid_to_edit);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
     $row = mysqli_fetch_assoc($result);
+    mysqli_stmt_close($stmt);
     
     if (!$row) {
-        echo "<script>alert('ไม่พบข้อมูล'); window.location.href='index.php';</script>";
-        exit;
+        renderSwalRedirect('warning', 'ไม่พบข้อมูล', 'ไม่พบข้อมูลเจ้าหน้าที่ที่ต้องการแก้ไข', 'index.php');
     }
 }
 ?>
@@ -26,136 +28,82 @@ if (isset($_GET['id'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>แก้ไขข้อมูลเจ้าหน้าที่ - รพ.บ้านนา</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-   <style>
-    :root {
-        --pink-primary: #ff85a2;
-        --pink-hover: #f06292;
-        --pink-light: #fff5f7;
-        --pink-border: #ffdae3;
-        --text-dark: #d81b60;
-    }
-
-    body { background-color: var(--pink-light); font-family: 'Sarabun', sans-serif; }
-    .card { border: none; border-radius: 20px; box-shadow: 0 10px 25px rgba(216, 27, 96, 0.1); overflow: hidden; }
-    
-    .card-header { 
-        background: var(--pink-primary); 
-        color: white; 
-        font-weight: bold; 
-        font-size: 1.1rem; 
-        border: none;
-        padding: 10px !important; 
-    }
-    
-    .card-body {
-        padding: 1.5rem !important; 
-    }
-
-    .section-title { 
-        color: var(--text-dark); 
-        font-weight: bold; 
-        border-left: 5px solid var(--pink-primary); 
-        padding-left: 12px;
-        margin-top: 10px;    
-        margin-bottom: 15px; 
-        display: flex;
-        align-items: center;
-        font-size: 1rem;
-    }
-
-    .section-title:first-of-type {
-        margin-top: 0 !important;
-    }
-
-    .section-title i { margin-right: 8px; }
-
-    label { 
-        font-weight: bold; 
-        color: #666; 
-        margin-bottom: 2px !important; 
-        font-size: 0.85rem; 
-    }
-
-    /* แก้ไขส่วนกรอบสีชมพูและการเรืองแสง */
-    .form-control, .form-select { 
-        border: 1px solid var(--pink-border); 
-        border-radius: 8px; 
-        padding: 6px 12px; 
-        font-size: 0.9rem;
-        transition: all 0.3s ease-in-out;
-    }
-
-    /* เมื่อเอาเมาส์วาง (Hover) หรือ คลิกเลือก (Focus) */
-    .form-control:hover, .form-select:hover {
-        border-color: var(--pink-primary);
-    }
-
-    .form-control:focus, .form-select:focus {
-        border-color: var(--pink-primary);
-        box-shadow: 0 0 0 0.25rem rgba(255, 133, 162, 0.25); /* เรืองแสงสีชมพู */
-        outline: 0;
-    }
-
-    .status-toggle label {
-        padding: 6px 15px; 
-        margin: 2px;       
-        border-radius: 10px;
-        font-size: 0.85rem;
-        min-width: 100px;  
-    }
-
-    .btn-save { 
-        background: var(--pink-primary); 
-        color: white !important; 
-        border-radius: 30px; 
-        padding: 8px 40px; 
-        font-size: 1rem;
-        transition: all 0.3s ease; 
-        border: none;
-    }
-
-    .btn-save:hover { 
-        background: var(--pink-hover) !important; 
-        color: #ffffff !important; 
-        transform: translateY(-2px); 
-        box-shadow: 0 5px 15px rgba(240, 98, 146, 0.4); 
-    }
-
-    .status-toggle input[type="radio"]:checked + label.lab-yes { 
-        background-color: #d1e7dd !important; 
-        border-color: #a3cfbb !important; 
-        color: #0f5132 !important; 
-        font-weight: bold;
-    }
-    .status-toggle input[type="radio"]:checked + label.lab-no { 
-        background-color: #f8d7da !important; 
-        border-color: #f1aeb5 !important; 
-        color: #842029 !important; 
-        font-weight: bold;
-    }
-
-    .status-toggle input[type="radio"] {
-        display: none !important;
-    }
-
-    .bg-readonly { background-color: #f1f3f5 !important; color: #6c757d; }
-    /* ป้องกันช่อง readonly เรืองแสงสีชมพู */
-    .bg-readonly:focus { box-shadow: none !important; border-color: #dee2e6 !important; }
-
-</style>
+    <link rel="stylesheet" href="assets/css/hr-theme.css">
+    <style>
+        label {
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 4px !important;
+            font-size: 0.85rem;
+        }
+        .status-toggle label {
+            padding: 6px 15px;
+            margin: 2px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            min-width: 100px;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, var(--hr-primary) 0%, var(--hr-primary-light) 100%);
+            color: #ffffff !important;
+            border-radius: 50px;
+            padding: 10px 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            border: none;
+            box-shadow: 0 6px 18px rgba(232, 74, 118, 0.28);
+        }
+        .btn-save:hover {
+            background: linear-gradient(135deg, var(--hr-primary-dark) 0%, var(--hr-primary) 100%) !important;
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(232, 74, 118, 0.36);
+        }
+        .status-toggle input[type="radio"]:checked + label.lab-yes {
+            background-color: #d1e7dd !important;
+            border-color: #a3cfbb !important;
+            color: #0f5132 !important;
+            font-weight: bold;
+        }
+        .status-toggle input[type="radio"]:checked + label.lab-no {
+            background-color: #f8d7da !important;
+            border-color: #f1aeb5 !important;
+            color: #842029 !important;
+            font-weight: bold;
+        }
+        .status-toggle input[type="radio"] {
+            display: none !important;
+        }
+        .bg-readonly { background-color: #f1f5f9 !important; color: #64748b; }
+        .bg-readonly:focus { box-shadow: none !important; border-color: #dce1ea !important; }
+    </style>
 </head>
 <body>
 
-<div class="container mt-4 mb-5">
-    <div class="card">
-        <div class="card-header py-3 text-center">
-            <i class="fas fa-user-edit me-2"></i>แก้ไขข้อมูลเจ้าหน้าที่: <?php echo $row['fname'] . " " . $row['lname']; ?>
+<?php include('sidebar.php'); ?>
+
+<div class="main-content">
+    <div class="container-fluid px-0 content-body">
+        <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="page-header-title">
+                <i class="fa-solid fa-user-pen"></i>
+                <div>
+                    <div>แก้ไขข้อมูลเจ้าหน้าที่: <?php echo htmlspecialchars($row['fname'] . " " . $row['lname']); ?></div>
+                    <div class="text-muted fw-normal" style="font-size: 0.8rem;">ปรับปรุงรายละเอียดและสถานะการทำงานของบุคลากร</div>
+                </div>
+            </div>
+            <a href="<?php echo htmlspecialchars($return_to); ?>" class="btn btn-soft-pink btn-sm px-3">
+                <i class="fa-solid fa-arrow-left me-1"></i> กลับหน้ารายชื่อ
+            </a>
         </div>
-        <div class="card-body p-4 p-lg-4">
+
+        <div class="card">
+            <div class="card-body p-4">
             <form action="update_staff.php" method="POST">
+                <?php echo csrf_field(); ?>
                 <input type="hidden" name="return_to" value="<?php echo $return_to; ?>">
                 <input type="hidden" name="old_cid" value="<?php echo $row['cid']; ?>">
 
@@ -479,8 +427,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- footer -->
-<?php include('footer.php'); ?>
+    <?php include('footer.php'); ?>
+</div>
 </body>
 </html>

@@ -18,107 +18,72 @@ $next_staff_id = "B" . sprintf("%05d", $next_num);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>เพิ่มข้อมูลเจ้าหน้าที่ - รพ.บ้านนา</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/hr-theme.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
     <style>
-        :root {
-            --blue-primary: #4a90e2;
-            --blue-hover: #357abd;
-            --blue-light: #f0f7ff;
-            --blue-border: #cfe2ff;
-            --text-dark: #2c3e50;
+        label {
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 4px !important;
+            font-size: 0.85rem;
         }
-
-        body { background-color: var(--blue-light); font-family: 'Sarabun', sans-serif; }
-        .card { border: none; border-radius: 20px; box-shadow: 0 10px 25px rgba(74, 144, 226, 0.1); overflow: hidden; }
-        
-        .card-header { 
-            background: var(--blue-primary); 
-            color: white; 
-            font-weight: bold; 
-            font-size: 1.1rem; 
+        .btn-blue-save {
+            background: linear-gradient(135deg, var(--hr-primary) 0%, var(--hr-primary-light) 100%);
+            color: #ffffff !important;
+            border-radius: 50px;
+            padding: 10px 40px;
             border: none;
-            padding: 10px !important; 
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(232, 74, 118, 0.28);
+            transition: all 0.25s ease;
         }
-        
-        .card-body { padding: 1.5rem !important; }
-
-        .section-title { 
-            color: var(--text-dark); 
-            font-weight: bold; 
-            border-left: 5px solid var(--blue-primary); 
-            padding-left: 12px;
-            margin-top: 10px;    
-            margin-bottom: 15px; 
-            display: flex;
-            align-items: center;
-            font-size: 1rem;
+        .btn-blue-save:hover {
+            background: linear-gradient(135deg, var(--hr-primary-dark) 0%, var(--hr-primary) 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(232, 74, 118, 0.36);
         }
-
-        .section-title i { margin-right: 8px; }
-
-        label { 
-            font-weight: bold; 
-            color: #666; 
-            margin-bottom: 2px !important; 
-            font-size: 0.85rem; 
-        }
-
-        .form-control, .form-select { 
-            border: 1px solid var(--blue-border); 
-            border-radius: 8px; 
-            padding: 6px 12px; 
-            font-size: 0.9rem;
-            transition: all 0.3s ease-in-out;
-        }
-
-        /* เอฟเฟกต์เรืองแสงสีฟ้าเมื่อ Focus */
-        .form-control:focus, .form-select:focus {
-            border-color: var(--blue-primary);
-            box-shadow: 0 0 0 0.25rem rgba(74, 144, 226, 0.25);
-            outline: 0;
-        }
-
-        .btn-blue-save { 
-            background: var(--blue-primary); 
-            color: white !important; 
-            border-radius: 30px; 
-            padding: 8px 40px; 
-            border: none;
-            transition: all 0.3s ease; 
-        }
-
-        .btn-blue-save:hover { 
-            background: var(--blue-hover) !important; 
-            transform: translateY(-2px); 
-            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.3); 
-        }
-
         .status-toggle input[type="radio"] { display: none; }
         .status-toggle label {
-            padding: 6px 15px; margin: 2px;
-            background-color: #fff; border: 1px solid var(--blue-border);
-            border-radius: 10px; cursor: pointer; font-size: 0.85rem; min-width: 100px;
+            padding: 6px 15px;
+            margin: 2px;
+            background-color: #fff;
+            border: 1px solid var(--hr-primary-border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            min-width: 100px;
         }
-
         .status-toggle input[type="radio"]:checked + label.lab-yes { background-color: #d1e7dd !important; border-color: #a3cfbb !important; color: #0f5132 !important; font-weight: bold; }
         .status-toggle input[type="radio"]:checked + label.lab-no { background-color: #f8d7da !important; border-color: #f1aeb5 !important; color: #842029 !important; font-weight: bold; }
-        
-        .bg-readonly { background-color: #f1f3f5 !important; color: #6c757d; }
-        .bg-readonly:focus { box-shadow: none !important; border-color: var(--blue-border) !important; }
+        .bg-readonly { background-color: #f1f5f9 !important; color: #64748b; }
+        .bg-readonly:focus { box-shadow: none !important; border-color: #dce1ea !important; }
     </style>
 </head>
 <body>
 
-<div class="container mt-4 mb-5">
-    <div class="card">
-        <div class="card-header text-center">
-            <i class="fas fa-user-plus me-2"></i> เพิ่มข้อมูลเจ้าหน้าที่ใหม่
+<?php include('sidebar.php'); ?>
+
+<div class="main-content">
+    <div class="container-fluid px-0 content-body">
+        <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="page-header-title">
+                <i class="fa-solid fa-user-plus"></i>
+                <div>
+                    <div>เพิ่มข้อมูลเจ้าหน้าที่ใหม่</div>
+                    <div class="text-muted fw-normal" style="font-size: 0.8rem;">บันทึกประวัติบุคลากรเข้าสู่ฐานข้อมูลระบบ</div>
+                </div>
+            </div>
+            <a href="staff_list.php" class="btn btn-soft-pink btn-sm px-3">
+                <i class="fa-solid fa-arrow-left me-1"></i> กลับหน้ารายชื่อ
+            </a>
         </div>
-        <div class="card-body">
+
+        <div class="card">
+            <div class="card-body p-4">
             <form action="save_staff.php" method="POST" id="staffForm">
+                <?php echo csrf_field(); ?>
                 
                 <div class="section-title"><i class="fas fa-id-card"></i> ข้อมูลส่วนตัวและรหัสพนักงาน</div>
                 <div class="row g-2">
@@ -362,7 +327,7 @@ document.querySelectorAll('input[name="status_s"]').forEach((elem) => {
 // รันฟังก์ชัน 1 ครั้งตอนโหลดหน้าเว็บ เพื่อตั้งค่าตาม Default (Y)
 window.addEventListener('load', toggleStatusFields);
 </script>
-<!-- footer -->
-<?php include('footer.php'); ?>
+    <?php include('footer.php'); ?>
+</div>
 </body>
 </html>

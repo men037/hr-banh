@@ -18,16 +18,20 @@ if (!function_exists('write_log')) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $old_cid = mysqli_real_escape_string($conn, $_POST['old_cid']);
+    verify_csrf($return_to);
+    $old_cid_raw = $_POST['old_cid'] ?? '';
+    $old_cid = mysqli_real_escape_string($conn, $old_cid_raw);
     
-    // 1. ดึงข้อมูลเดิมมาเปรียบเทียบ
-    $sql_before = "SELECT * FROM staff_main WHERE cid = '$old_cid'";
-    $res_before = mysqli_query($conn, $sql_before);
+    // 1. ดึงข้อมูลเดิมมาเปรียบเทียบด้วย Prepared Statement
+    $stmt_before = mysqli_prepare($conn, "SELECT * FROM staff_main WHERE cid = ?");
+    mysqli_stmt_bind_param($stmt_before, "s", $old_cid_raw);
+    mysqli_stmt_execute($stmt_before);
+    $res_before = mysqli_stmt_get_result($stmt_before);
     $old_data = mysqli_fetch_assoc($res_before);
+    mysqli_stmt_close($stmt_before);
 
     if (!$old_data) {
-        echo "<script>alert('ไม่พบข้อมูลเดิม'); window.history.back();</script>";
-        exit;
+        renderSwalRedirect('warning', 'ไม่พบข้อมูลเดิม', 'ไม่พบข้อมูลเจ้าหน้าที่ที่ต้องการแก้ไข', $return_to);
     }
 
     // 2. รับค่าพื้นฐาน

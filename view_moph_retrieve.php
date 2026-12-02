@@ -36,31 +36,16 @@ $total_rows = mysqli_num_rows($result);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MOPH Retrieved Data - STAFF SYSTEM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="assets/css/hr-theme.css">
     <style>
-        body { display: flex; margin: 0; font-family: 'Sarabun', sans-serif; background-color: #fff5f7; }
-        .main-content { 
-            margin-left: 260px; 
-            width: calc(100% - 260px); 
-            padding: 25px; 
-            min-height: 100vh;
-        }
-        @media (max-width: 992px) {
-            .main-content { margin-left: 80px; width: calc(100% - 80px); }
-        }
-
-        .navbar { background: linear-gradient(90deg, #ff85a2 0%, #ffb3c1 100%); border-radius: 15px; }
-        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        
         .search-box { position: relative; max-width: 350px; }
-        .search-box input { padding-left: 35px; border-radius: 10px; border: 1px solid #dee2e6; }
-        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #4e73df; }
-        
-        .badge-moph { background-color: #eef2ff; color: #4e73df; border: 1px solid #d1d9ff; }
+        .search-box input { padding-left: 36px; border-radius: 10px; border: 1px solid var(--hr-primary-border); }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--hr-primary); }
+        .badge-moph { background-color: var(--hr-primary-soft); color: var(--hr-primary); border: 1px solid var(--hr-primary-border); }
         .table-responsive { max-height: 70vh; overflow-y: auto; }
-        thead.sticky-top { z-index: 10; background: white; }
+        thead.sticky-top { z-index: 10; background: #fff2f6; }
     </style>
 </head>
 <body>
@@ -68,15 +53,17 @@ $total_rows = mysqli_num_rows($result);
 <?php include('sidebar.php'); ?>
 
 <div class="main-content">
-    <nav class="navbar navbar-dark mb-4 shadow-sm">
-        <div class="container-fluid d-flex justify-content-between">
-            <span class="navbar-brand fw-bold">
-                <i class="fa-solid fa-database me-2"></i> ข้อมูลพนักงานจากระบบ MOPH (Retrieve)
-            </span>
+    <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="page-header-title">
+            <i class="fa-solid fa-database"></i>
+            <div>
+                <div>ข้อมูลพนักงานจากระบบ MOPH (Retrieve)</div>
+                <div class="text-muted fw-normal" style="font-size: 0.8rem;">ตรวจสอบและดึงข้อมูลบุคลากรที่ซิงค์จาก MOPH</div>
+            </div>
         </div>
-    </nav>
+    </div>
 
-    <div class="container-fluid px-0">
+    <div class="container-fluid px-0 content-body">
         <div class="card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>

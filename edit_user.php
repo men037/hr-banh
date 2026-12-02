@@ -3,21 +3,24 @@ include('auth.php');
 checkAdmin(); // ล็อคให้เฉพาะ Admin ขึ้นไปเข้าได้
 include('config.php'); 
 
-$id = mysqli_real_escape_string($conn, $_GET['id']);
-$sql = "SELECT * FROM sys_users WHERE id = '$id'";
-$result = mysqli_query($conn, $sql);
+$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$stmt_sel = mysqli_prepare($conn, "SELECT * FROM sys_users WHERE id = ?");
+mysqli_stmt_bind_param($stmt_sel, "i", $id);
+mysqli_stmt_execute($stmt_sel);
+$result = mysqli_stmt_get_result($stmt_sel);
 $user = mysqli_fetch_assoc($result);
+mysqli_stmt_close($stmt_sel);
 
 if (!$user) {
-    echo "ไม่พบข้อมูลผู้ใช้งาน";
-    exit();
+    renderSwalRedirect('warning', 'ไม่พบข้อมูล', 'ไม่พบข้อมูลผู้ใช้งานที่ต้องการแก้ไข', 'user_manage.php');
 }
 
 // จัดการการบันทึกข้อมูล
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $full_name = mysqli_real_escape_string($conn, $_POST['full_name']);
-    $role = mysqli_real_escape_string($conn, $_POST['role']);
-    $new_password = $_POST['new_password'];
+    verify_csrf('user_manage.php');
+    $full_name = trim($_POST['full_name'] ?? '');
+    $role = ($_SESSION['role'] === 'super_admin') ? trim($_POST['role'] ?? $user['role']) : $user['role'];
+    $new_password = $_POST['new_password'] ?? '';
     $log_pass_msg = ""; // ข้อความเสริมสำหรับ Log
 
     if (!empty($new_password)) {
@@ -52,38 +55,45 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html lang="th">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>แก้ไขผู้ใช้งาน - STAFF SYSTEM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Sarabun', sans-serif; background-color: #fff5f7; }
-        .navbar { background: linear-gradient(90deg, #ff85a2 0%, #ffb3c1 100%); }
-        .card { border: none; border-radius: 15px; box-shadow: 0 4px 12px rgba(255, 133, 162, 0.1); }
-        .text-pink { color: #ff85a2 !important; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/hr-theme.css">
 </head>
 <body>
 
-<nav class="navbar navbar-dark mb-4 shadow-sm">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="index.php">🏥 รพ.บ้านนา | EDIT USER</a>
-        <a href="user_manage.php" class="btn btn-light btn-sm fw-bold text-pink shadow-sm px-3">🔙 ย้อนกลับ</a>
-    </div>
-</nav>
+<?php include('sidebar.php'); ?>
 
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card p-4">
+<div class="main-content">
+    <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="page-header-title">
+            <i class="fa-solid fa-user-gear"></i>
+            <div>
+                <div>แก้ไขข้อมูลผู้ใช้งาน</div>
+                <div class="text-muted fw-normal" style="font-size: 0.8rem;">ปรับปรุงชื่อ สิทธิ์การใช้งาน และรหัสผ่าน</div>
+            </div>
+        </div>
+        <a href="user_manage.php" class="btn btn-soft-pink btn-sm px-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> ย้อนกลับ
+        </a>
+    </div>
+
+    <div class="container-fluid px-0 content-body">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card p-4">
                 <h5 class="fw-bold mb-4 text-pink text-center">⚙️ แก้ไขข้อมูลผู้ใช้งาน</h5>
                 <form method="POST">
+                    <?php echo csrf_field(); ?>
                     <div class="mb-3">
                         <label class="form-label">Username (ไม่สามารถแก้ไขได้)</label>
-                        <input type="text" class="form-control bg-light" value="<?php echo $user['username']; ?>" readonly>
+                        <input type="text" class="form-control bg-light" value="<?php echo e($user['username']); ?>" readonly>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">ชื่อ-นามสกุลจริง</label>
-                        <input type="text" name="full_name" class="form-control" value="<?php echo $user['full_name']; ?>" required>
+                        <input type="text" name="full_name" class="form-control" value="<?php echo e($user['full_name']); ?>" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">ระดับสิทธิ์ (Role)</label>
@@ -104,14 +114,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     </div>
                     
                     <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary fw-bold shadow-sm">💾 บันทึกการแก้ไข</button>
+                        <button type="submit" class="btn btn-hr fw-bold shadow-sm">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> บันทึกการแก้ไข
+                        </button>
                         <a href="user_manage.php" class="btn btn-outline-secondary">ยกเลิก</a>
                     </div>
                 </form>
             </div>
         </div>
     </div>
+    </div>
+    <?php include('footer.php'); ?>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

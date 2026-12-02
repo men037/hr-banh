@@ -51,7 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     } else {
         // Login ไม่สำเร็จ
-        echo "<script>alert('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง'); window.history.back();</script>";
+        echo "<!DOCTYPE html><html lang='th'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'>
+        <link href='https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap' rel='stylesheet'>
+        <script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>
+        <style>body{font-family:\"Sarabun\",sans-serif;background:#f7f5f7;margin:0;}</style></head><body>
+        <script>
+            Swal.fire({icon:'error',title:'เข้าสู่ระบบไม่สำเร็จ',text:'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง',confirmButtonColor:'#e84a76',confirmButtonText:'ลองใหม่อีกครั้ง'}).then(()=>{window.location.href='login.php';});
+        </script></body></html>";
         exit();
     }
 }
